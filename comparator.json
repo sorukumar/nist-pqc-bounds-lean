@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "NistPQCBounds.montgomery_reduce_dsa_exact_bounds",
+    "NistPQCBounds.montmul_twiddle_three_quarter_bound",
+    "NistPQCBounds.mldsa_forward_ntt_tight_envelope",
+    "NistPQCBounds.mldsa_invntt_critical_threshold_and_overflow_witness",
+    "NistPQCBounds.mldsa_sparse_challenge_exact_recovery_sharp",
+    "NistPQCBounds.mlkem_invntt_int16_layer4_overflow",
+    "NistPQCBounds.mldsa_decompose_makehint_usehint_lossless_and_sharp",
+    "NistPQCBounds.mlkem_compress1_asymmetric_failure_threshold",
+    "NistPQCBounds.rational_chernoff_mgf_independent_sum",
+    "NistPQCBounds.mlkem_512_768_1024_certified_dfp_bounds"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

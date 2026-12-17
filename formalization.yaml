@@ -1,0 +1,460 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Lazy-Reduction Envelopes and Machine-Checked Decryption-Failure Bounds for ML-DSA (FIPS 204) and ML-KEM (FIPS 203)"
+  description: >-
+    Establishes machine-checked arithmetic safety envelopes, overflow witnesses,
+    exact hint-recovery theorems, and exact pure-rational decryption failure
+    bounds for the NIST post-quantum cryptographic standards ML-DSA (FIPS 204)
+    and ML-KEM (FIPS 203). Complete, sorry-free Lean 4 (v4.35.0 + Mathlib)
+    formalization proving ten theorems using only exact integer and rational
+    arithmetic (no Real.exp, no floating-point arithmetic, no Gaussian
+    approximation). Of the ten compared theorems in Challenge.lean, two
+    formalize reference or standard results (Theorem 1: signed vs. unsigned
+    FIPS 204 / pq-crystals Montgomery reduction bounds; Theorem 9: standard
+    finite-distribution Chernoff-Markov MGF inequality formalized purely in Q
+    without Real.exp), two are mixed theorems combining formalizations of
+    ePrint 2026/1032 and FIPS 204 with original sharpness and boundary
+    counterexamples (Theorems 5 and 7), and six are original theorems
+    (Theorems 2, 3, 4, 6, 8, and 10; noting that conjunct 1 of Theorem 2 is the
+    standard parametric Montgomery envelope while the sharp < (3/4) q constant
+    and witness are original).
+    Formalizations of reference/standard results (2 theorems):
+    (1) `montgomery_reduce_dsa_exact_bounds`: formalizes signed pq-crystals
+    Montgomery reduction for q = 8380417, R = 2^32, qInv = 58728449, proving
+    exact congruence r * 2^32 == a (mod q), sharp |a| < 2^31 * q => |r| <= q - 1
+    with exact attainment at a = 2^31 * q - 2^32, exact boundary value r = q at
+    a = 2^31 * q, and contrasting FIPS 204 Algorithm 49 unsigned reduction
+    range [-12570625, 4190208] subset (-1.5q, 0.5q) with concrete attainment
+    witnesses;
+    (9) `rational_chernoff_mgf_independent_sum`: formalizes the standard
+    exponential-moment (Chernoff-Markov) tail bound over finite product spaces
+    purely in Q (exact product MGF factorization, upper tail, two-sided tail,
+    and involution-symmetric corollary for independent integer-valued discrete
+    random variables, without Real.exp).
+    Mixed theorems (2 theorems):
+    (5) `mldsa_sparse_challenge_exact_recovery_sharp`: formalizes the sparse-
+    challenge exact-integer recovery theorem of Lee, Lim, and Yoon (ePrint
+    2026/1032) together with an original sharp boundary witness at
+    |z| = q - beta, exact negacyclic Z[X]/(X^256 + 1) l_infinity bound
+    ||c * s||_inf <= tau * eta, final InvNTT Montgomery scaling by f = 41978
+    into [-4211197, 4211197] (< 0.5026 q) across all signed int32 inputs, and
+    exact integer recovery for c*s_1, c*s_2, and c*t_0 across all three FIPS
+    204 parameter sets (ML-DSA-44, ML-DSA-65, ML-DSA-87) for every signed int32
+    input whose final-scaled value is congruent mod q to the negacyclic product
+    (explicit hypothesis; the NTT convolution identity is not re-proved);
+    (7) `mldsa_decompose_makehint_usehint_lossless_and_sharp`: formalizes FIPS
+    204 Algorithms 36-40 (Decompose, HighBits, LowBits, MakeHint, UseHint) for
+    all valid (q, gamma_2, m) with q = 2 * m * gamma_2 + 1, gamma_2 >= 1,
+    m >= 2, proving exact modular reconstruction, lossless recovery
+    UseHint(MakeHint(z, r), r) = HighBits(r + z) for all r in Z and |z| <= gamma_2,
+    and original sharp boundary failure witnesses at r = 0, z = gamma_2 + 1 for
+    all m >= 3, instantiated to ML-DSA-44 (gamma_2 = 95232, z = 95233:
+    UseHint = 43 != 1 = HighBits) and ML-DSA-65/87 (gamma_2 = 261888,
+    z = 261889: UseHint = 15 != 1 = HighBits).
+    Original theorems (6 theorems):
+    (2) `montmul_twiddle_three_quarter_bound`: proves the standard parametric
+    signed Montgomery envelope |montMulDSA zeta x| <= (|zeta| * B + 2^31 * q) / 2^32,
+    verifies all 256 ML-DSA Montgomery twiddles satisfy |zeta| <= 4186625
+    (and <= 4108315 for k in 1..255), and proves the original sharp bound
+    |montMulDSA zeta x| <= 6285312 < (3/4) q for every signed int32 x and
+    |zeta| <= (q - 1)/2, with exact attainment at zeta = -4190207, x = -2^31;
+    (3) `mldsa_forward_ntt_tight_envelope`: formalizes the 8-layer Cooley-Tukey
+    ML-DSA Forward NTT with zero intermediate reductions, proving
+    ||NTT(f)||_inf <= 42082245 < 5.022 q (> 44% tighter than the classical 9q
+    bound from the pq-crystals Dilithium poly_ntt comment) for |f_j| <= q,
+    <= 34164644 < 4.077 q for ML-DSA-65/87 signing mask |y_j| <= 2^19, and
+    <= 33768351 < 4.030 q for ML-DSA-44 signing mask |y_j| <= 2^17;
+    (4) `mldsa_invntt_critical_threshold_and_overflow_witness`: formalizes the
+    8-layer unreduced Gentleman-Sande ML-DSA InvNTT (both exact integer and
+    wrapping int32), proving every arbitrary input with |f_j| <= B_crit = 8388607
+    remains strictly inside int32 after every k <= 8 layers with exact/int32
+    equality (|out[0]| <= 2147483392, |out[j]| <= 804519936 for j != 0),
+    constructing the exact wrap witness [8388608]*256 (wrapping to -2^31 at
+    index 0 after 8 layers with nonzero modular corruption 2^32 mod q = 4193792),
+    and modeling the worst-case constant-input overflow pattern consistent with
+    the WOLFSSL-DILITHIUM-SMALL defect reported in ePrint 2026/1032 (constant
+    inputs [l * q]^256 overflow int32 after 7 layers for l = 4 and after 6
+    layers for l = 5, 7);
+    (6) `mlkem_invntt_int16_layer4_overflow`: formalizes the 7-layer FIPS 203
+    ML-KEM Gentleman-Sande InvNTT (q = 3329, int16), proving universal int16
+    safety and exact/int16 equivalence after k <= 3 layers (<= 8q = 26632
+    <= 32767) for all inputs with ||f||_inf <= q, and strict int16 overflow
+    after 4 layers on [q]*256 (53264 wrapping to -12272 with nonzero modular
+    error 2285 mod 3329), showing that for inputs with ||f||_inf <= q, mid-loop
+    Barrett reduction is required after at most 3 layers (before completing 4
+    layers);
+    (8) `mlkem_compress1_asymmetric_failure_threshold`: proves FIPS 203
+    Compress_1 rational round-half-up equivalence and the exact sign-asymmetric
+    failure characterization for |e| <= 1664: m = 0 fails iff e >= 833 or
+    e <= -833, whereas m = 1 fails iff e >= 832 or e <= -833 (witnessing
+    failure at e = +832 and success at e = -832), certifying sharp worst-case
+    threshold T = 832;
+    (10) `mlkem_512_768_1024_certified_dfp_bounds`: instantiates Theorem 9 on
+    the exact FIPS 203 CBD_{eta_1}, CBD_{eta_2}, and uniform compression error
+    distributions Psi_{d_u}, Psi_{d_v} with algebraic fiber histograms,
+    geometric-series tails, and symbolic-exponent rational binary squaring
+    (alpha = 32/25 for ML-KEM-512; alpha = 27/20 for ML-KEM-768 and 1024),
+    certifying exact pure-Q (no floating-point, no Gaussian approximation) DFP
+    bounds under the standard FIPS 203 / Kyber independent-summand noise model
+    (compression errors modeled as rounding errors of independent uniform
+    elements of Z_q) with a 256-coefficient union bound: < 2^(-133)
+    (ML-KEM-512), < 2^(-159) (ML-KEM-768), and < 2^(-169) (ML-KEM-1024).
+  authors:
+    - "Saurabh Kumar"
+  responsible_maintainers:
+    - "Saurabh Kumar"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Lazy-Reduction Envelopes and Machine-Checked Decryption-Failure Bounds for ML-DSA (FIPS 204) and ML-KEM (FIPS 203) (original proofs and Lean 4 formalization)"
+    authors:
+      - "Saurabh Kumar"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). First presentation
+      and machine-checked proof of the original results in this submission:
+      (i) the sharp < (3/4) q Montgomery twiddle-product bound (<= 6285312) and
+      exact attainment in Theorem 2 (paired with the standard parametric
+      Montgomery envelope); (ii) the 44%-tightened 8-layer ML-DSA Forward NTT
+      envelope (<= 42082245 < 5.022 q) and signing-mask bounds in Theorem 3;
+      (iii) the arbitrary-input ML-DSA InvNTT critical threshold B_crit =
+      8388607, per-index asymmetry (|out[j]| <= 804519936 for j != 0), exact
+      wrap witness [8388608]*256, and constant-input overflow witnesses after 6
+      and 7 layers consistent with the overflow pattern in ePrint 2026/1032 in
+      Theorem 4; (iv) the sharp boundary witness at |z| = q - beta and signed
+      int32 final-scaling exact recovery margin (given the modular congruence
+      hypothesis) in Theorem 5; (v) the ML-KEM int16 InvNTT safety after 3
+      layers and overflow witness after 4 layers for inputs with ||f||_inf <= q
+      in Theorem 6; (vi) the general m >= 3 boundary counterexamples at r = 0,
+      z = gamma_2 + 1 for FIPS 204 UseHint/MakeHint in Theorem 7; (vii) the
+      exact sign-asymmetric FIPS 203 Compress_1 failure characterization
+      (m = 0: |e| >= 833 vs. m = 1: e >= 832 or e <= -833) in Theorem 8; and
+      (viii) the exact pure-Q (no floating-point, no Gaussian approximation) DFP
+      bounds (< 2^-133, < 2^-159, < 2^-169) for ML-KEM-512/768/1024 under the
+      standard FIPS 203 / Kyber independent-summand noise model (uniform
+      compression errors) with a 256-coefficient union bound in Theorem 10.
+      (Theorem 9 is a pure-Q, Real.exp-free Lean formalization of the standard
+      finite-distribution Chernoff-Markov bound.)
+    author_endorsement: "participated"
+  - title: "Module-Lattice-Based Digital Signature Standard (ML-DSA)"
+    authors:
+      - "National Institute of Standards and Technology"
+    id: "doi:10.6028/NIST.FIPS.204"
+    type: "other"
+    location: "FIPS PUB 204 (August 13, 2024); Sections 2.5, 4, 7.4-7.5; Algorithms 36-43, 49; Table 1; Appendices A-B"
+    relationship: "other"
+    note: >-
+      Primary specification for ML-DSA parameters (q = 8380417, zeta = 1753,
+      ML-DSA-44/65/87), Algorithms 36-40 (Decompose, HighBits, LowBits,
+      MakeHint, UseHint formalized in Theorem 7), Algorithms 41-43 (NTT, InvNTT,
+      BitRev8 formalized with lazy signed Montgomery arithmetic in Theorems 3-4),
+      and Algorithm 49 (unsigned MontgomeryReduce contrasted against signed
+      pq-crystals Montgomery reduction in Theorem 1).
+    author_endorsement: "not-contacted"
+  - title: "Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)"
+    authors:
+      - "National Institute of Standards and Technology"
+    id: "doi:10.6028/NIST.FIPS.203"
+    type: "other"
+    location: "FIPS PUB 203 (August 13, 2024); Sections 2.4.1, 3.3, 4.2.1, 4.3, 8; Algorithms 8-10, 15; Tables 1-2"
+    relationship: "other"
+    note: >-
+      Primary specification for ML-KEM parameters (q = 3329, zeta = 17,
+      ML-KEM-512/768/1024), Algorithm 10 (InvNTT analyzed for int16 overflow in
+      Theorem 6), Section 4.2.1 Eqs. (4.7)-(4.8) (Compress_d and Decompress_d
+      analyzed in Theorems 8 and 10), Algorithm 8 (CBD_eta), and Table 1
+      decapsulation failure rates (2^-138.8, 2^-164.8, 2^-174.8), against which
+      the weaker but machine-checked pure-rational Chernoff bounds of Theorem 10
+      (< 2^-133, < 2^-159, < 2^-169) are compared.
+    author_endorsement: "not-contacted"
+  - title: "When Removing Reductions Goes Wrong: Auditing Reduction Placement in Production ML-DSA Implementations"
+    authors:
+      - "Sunwoo Lee"
+      - "Hyuk Lim"
+      - "Seunghyun Yoon"
+    id: "ePrint:2026/1032"
+    type: "paper"
+    location: "IACR Cryptology ePrint Archive 2026/1032 (2026)"
+    relationship: "other"
+    note: >-
+      Introduced the sparse-challenge exact-integer recovery theorem for
+      post-InvNTT ML-DSA products (formalized and sharpened with an explicit
+      sharp boundary witness and final-scaling int32 recovery under modular
+      congruence in Theorem 5) and reported the wolfSSL WOLFSSL-DILITHIUM-SMALL
+      post-matrix-multiplication InvNTT int32 overflow defect (modeled via
+      worst-case constant-input overflow witnesses after 6 and 7 layers
+      together with the arbitrary-input critical threshold B_crit = 8388607 in
+      Theorem 4).
+    author_endorsement: "not-contacted"
+  - title: "An efficient Failure Probability Estimator for LWE-based encryption, and application to IBE"
+    authors:
+      - "Julien Cam"
+    id: "ePrint:2026/2751"
+    type: "paper"
+    location: "IACR Cryptology ePrint Archive 2026/2751 (2026)"
+    relationship: "background"
+    note: >-
+      Background context on numerical decryption failure probability estimation
+      for LWE/ML-KEM schemes contrasted with the machine-checked pure-rational
+      Chernoff-MGF certifications proved in Theorems 9-10.
+    author_endorsement: "not-contacted"
+  - title: "Archive Certificates for ML-DSA-87 Authorizations from an Exact Bounded Relation"
+    authors:
+      - "Yacine Alloul"
+    id: "ePrint:2026/2739"
+    type: "paper"
+    location: "IACR Cryptology ePrint Archive 2026/2739 (2026)"
+    relationship: "background"
+    note: >-
+      Background context on Lean 4 formal verification of bounded lattice
+      relations for FIPS 204 ML-DSA-87 deployments.
+    author_endorsement: "not-contacted"
+
+related_formalizations: []
+
+classification:
+  arxiv:
+    - "cs.CR"
+    - "cs.LO"
+    - "math.PR"
+    - "math.NT"
+  msc2020:
+    - "94A60"
+    - "68V20"
+    - "68Q60"
+    - "60E15"
+    - "11Y16"
+
+status:
+  scope: >-
+    Complete, sorry-free formalization of all ten compared theorems in Lean
+    4.35.0 + Mathlib: two formalizations of reference or standard results
+    (Theorem 1: signed vs. unsigned ML-DSA Montgomery reduction; Theorem 9:
+    standard finite-distribution Chernoff-Markov MGF inequality formalized
+    purely in Q without Real.exp), two mixed theorems combining ePrint
+    2026/1032 and FIPS 204 Algorithms 36-40 with original sharpness witnesses
+    (Theorems 5 and 7), and six original theorems (Theorems 2, 3, 4, 6, 8, and
+    10; conjunct 1 of Theorem 2 is the standard parametric Montgomery envelope
+    while the sharp < (3/4) q constant and attainment witness are original).
+    No theorem depends on the primality of q (8380417 or 3329); every modular
+    inverse, twiddle value, and rational inequality used is kernel-checked
+    inside Lean 4 with zero unformalized arithmetic assumptions.
+    Not formalized: full algebraic ring-isomorphism correctness proofs
+    InvNTT(NTT(f)) = f mod q in Z_q[X]/(X^256 + 1) (Theorems 3, 4, and 6
+    certify exact signed coefficient envelopes, int32/int16 wrap thresholds,
+    and overflow witnesses of the lazy-reduction butterflies), C/assembly
+    binary correspondence to pq-crystals or wolfSSL source code, SHAKE128/256
+    random-oracle sampling, and inter-coefficient / negacyclic correlation
+    beyond the standard FIPS 203 / Kyber independent-summand decryption noise
+    model (with compression errors modeled as rounding errors of independent
+    uniform elements of Z_q) and 256-coefficient union bound (Theorem 10).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "NistPQCBounds.montgomery_reduce_dsa_exact_bounds"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.montmul_twiddle_three_quarter_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mldsa_forward_ntt_tight_envelope"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mldsa_invntt_critical_threshold_and_overflow_witness"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mldsa_sparse_challenge_exact_recovery_sharp"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mlkem_invntt_int16_layer4_overflow"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mldsa_decompose_makehint_usehint_lossless_and_sharp"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mlkem_compress1_asymmetric_failure_threshold"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.rational_chernoff_mgf_independent_sum"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "NistPQCBounds.mlkem_512_768_1024_certified_dfp_bounds"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "manual"
+      tool_setup: >-
+        Author-led problem formulation, FIPS 203/204 and literature review
+        (including ePrint 2026/1032, 2026/2739, and 2026/2751), theorem scoping,
+        symbolic/numerical probe verification, verification-pipeline design, and
+        final editorial and technical review of all declarations and
+        documentation.
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "claude-opus"
+      framework: "Antigravity CLI / Claude Code CLI"
+      tool_setup: >-
+        Author-directed Lean 4.35.0 + Mathlib formalization, tactic exploration,
+        and independent cross-model adversarial auditing on a 12-core x86_64
+        Ubuntu server (128 GiB RAM, CPU-only), verified mechanically via
+        `lake build --wfail`, `#print axioms`, and paranoid multi-kernel
+        Comparator.
+      cost:
+        wall_time: "~1 hour across formalization, edge-case audit, and multi-kernel verification"
+        hardware: "12-core x86_64 Ubuntu server (128 GiB RAM, CPU-only)"
+      prompting_notes: >-
+        Developed under author direction from explicit theorem targets and
+        independently verified Python probes, catching and correcting subtle
+        boundary edge cases during formalization (exact Compress_1 sign
+        asymmetry for m = 1 at e = -832, multi-layer Forward NTT mask feedback
+        growth for gamma_1 = 2^19, and exact Compress_d rounding asymmetry in
+        the two-sided ML-KEM Chernoff bound).
+  notes: >-
+    All ten compared declarations compile without `sorry`, `admit`, or
+    `native_decide` under Lean 4.35.0 (`lake build --wfail` with 0 errors and 0
+    warnings), depend strictly on `[propext, Classical.choice, Quot.sound]`,
+    and passed local multi-kernel verification with `lake comparator --config
+    comparator.json --paranoid --inadvisably-no-sandbox` across Lean paranoid,
+    lean4lean, nanoda, con-leche, con-ron, and Lean default kernels (`Your
+    solution is okay!`; separate from any Palomar Registry sandboxed run).
+
+fidelity:
+  divergences: >-
+    (1) Theorem 1 (`montgomery_reduce_dsa_exact_bounds`) formalizes both the
+    signed `pq-crystals` Montgomery reduction (signed 32-bit `t in [-2^31,
+    2^31 - 1]`) and FIPS 204 Algorithm 49's unsigned version (`t in [0,
+    2^32 - 1]`) over arbitrary-precision integers `Z`, explicitly proving the
+    sharp range contrast `[-q + 1, q - 1]` vs. `[-12570625, 4190208] subset
+    (-1.5q, 0.5q)`.
+    (2) Theorem 3 (`mldsa_forward_ntt_tight_envelope`) formalizes the exact
+    8-layer Cooley-Tukey Forward NTT (`fwdNTTDSA`) with zero intermediate
+    reductions and proves uniform layer-by-layer envelopes `<= 42082245 <
+    5.022 q` (starting from `|f_j| <= q`), `<= 34164644 < 4.077 q` (signing
+    mask `|y_j| <= 2^19`), and `<= 33768351 < 4.030 q` (signing mask
+    `|y_j| <= 2^17`). Note that full 8-layer propagation captures inter-layer
+    feedback growth (`~0.014 q` above the naive single-layer estimate `2^19 +
+    8 * t(2^19) = 4.063 q`) and yields a sound worst-case bound.
+    (3) Theorems 4 and 6 (`mldsa_invntt_critical_threshold_and_overflow_witness`,
+    `mlkem_invntt_int16_layer4_overflow`) model 32-bit and 16-bit two's-
+    complement wrapping explicitly via `s32` and `s16` on the exact FIPS 204
+    Algorithm 42 and FIPS 203 Algorithm 10 Gentleman-Sande butterfly loops;
+    Theorem 4 proves safety for all arbitrary inputs `|f_j| <= 8388607`
+    (strictly stronger than constant-sign inputs) alongside concrete overflow
+    witnesses for `[8388608]*256` and unreduced `l * q` matrix-vector outputs.
+    (4) Theorem 5 (`mldsa_sparse_challenge_exact_recovery_sharp`) formalizes the
+    exact negacyclic polynomial product in `Z[X]/(X^256 + 1)` via
+    `negacyclicMul256` and certifies exact integer recovery after final
+    `InvNTT` scaling by `f = 41978` for every signed `int32` input whose
+    final-scaled value satisfies the modular congruence
+    `montMulDSA 41978 (x k) == negacyclicMul256 c s k [ZMOD qDSA]` (taken as an
+    explicit hypothesis; the algebraic convolution identity for NTT/InvNTT mod
+    `q` is not re-proved).
+    (5) Theorem 8 (`mlkem_compress1_asymmetric_failure_threshold`) proves the
+    exact sign-asymmetric failure law for FIPS 203 `Compress_1` (`m = 0` fails
+    iff `e >= 833` or `e <= -833`; `m = 1` fails iff `e >= 832` or `e <= -833`,
+    with `e = -832` succeeding for `m = 1`), correcting the imprecise symmetric
+    shorthand `|e| >= 832` for `m = 1` while certifying `T = 832` as the sharp
+    worst-case magnitude threshold across both message bits.
+    (6) Theorem 10 (`mlkem_512_768_1024_certified_dfp_bounds`) certifies the
+    exact finite-sample decryption error event `|S| >= 832` under the standard
+    FIPS 203 / Kyber independent-summand noise model (`256k` i.i.d. `CBD_{eta_1}
+    * CBD_{eta_1}` terms, `256k` i.i.d. `-CBD_{eta_1} * (CBD_{eta_2} +
+    Psi_{d_u})` terms, and `1` independent `CBD_{eta_2} + Psi_{d_v}` term) with
+    a 256-coefficient union bound. Unlike symmetric approximations, Theorem 10
+    explicitly preserves the slight rounding asymmetry of `Psi_{d_u}` and
+    `Psi_{d_v}` under FIPS 203 round-half-up via the two-sided pure-rational
+    MGF bound of Theorem 9.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Verified locally under Lean 4.35.0 with `lake build --wfail` (0 errors,
+    0 warnings), `#print axioms` on all ten compared declarations (strictly
+    `[propext, Classical.choice, Quot.sound]`), forbidden-token and v0.4 schema
+    cross-field checks, and `lake comparator --config comparator.json
+    --paranoid --inadvisably-no-sandbox` (`Your solution is okay!` across all
+    six kernels; separate from any Palomar Registry sandboxed run).
+
+alignment:
+  namespace: "NistPQCBounds"
+  statements:
+    - source: "Theorem 1 (Formalizes FIPS 204 Alg. 49 Unsigned vs. pq-crystals Signed Montgomery Reduction Exact Bounds)"
+      lean: "NistPQCBounds.montgomery_reduce_dsa_exact_bounds"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 2 (Standard Parametric Envelope + Original Sharp < 3/4 q Montgomery Twiddle-Product Bound <= 6,285,312 Across All Signed int32 Inputs)"
+      lean: "NistPQCBounds.montmul_twiddle_three_quarter_bound"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 3 (44%-Tightened 8-Layer ML-DSA Forward NTT Envelope <= 42,082,245 < 5.022 q and Signing-Mask Bounds)"
+      lean: "NistPQCBounds.mldsa_forward_ntt_tight_envelope"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 4 (ML-DSA InvNTT Critical Threshold B_crit = 8,388,607, Wrap Witness, and Constant-Input Overflow Pattern After 6/7 Layers Consistent with ePrint 2026/1032)"
+      lean: "NistPQCBounds.mldsa_invntt_critical_threshold_and_overflow_witness"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5 (Mixed: Formalizes ePrint 2026/1032 Sparse-Challenge Recovery + Original Sharp Boundary & Final Scaling 41,978 Across ML-DSA-44/65/87 Under Modular Congruence)"
+      lean: "NistPQCBounds.mldsa_sparse_challenge_exact_recovery_sharp"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 6 (FIPS 203 ML-KEM int16 InvNTT Safety After 3 Layers <= 8q for ||f||_inf <= q and Overflow Witness 16q = 53,264 After 4 Layers)"
+      lean: "NistPQCBounds.mlkem_invntt_int16_layer4_overflow"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 7 (Mixed: Formalizes FIPS 204 Algs. 36-40 Decompose/MakeHint/UseHint Lossless Recovery + Original Sharp |z| = gamma_2 + 1 Counterexamples)"
+      lean: "NistPQCBounds.mldsa_decompose_makehint_usehint_lossless_and_sharp"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 8 (Exact Sign-Asymmetric Failure Characterization for FIPS 203 Compress_1, Certifying Worst-Case Threshold T = 832)"
+      lean: "NistPQCBounds.mlkem_compress1_asymmetric_failure_threshold"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 9 (Formalizes Standard Finite-Distribution Chernoff-Markov MGF Bound Purely in Q Without Real.exp)"
+      lean: "NistPQCBounds.rational_chernoff_mgf_independent_sum"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 10 (Exact Pure-Q ML-KEM-512/768/1024 DFP Bounds < 2^-133, < 2^-159, < 2^-169 Under the Standard FIPS 203 Independent-Summand Noise Model)"
+      lean: "NistPQCBounds.mlkem_512_768_1024_certified_dfp_bounds"
+      module: "Solution"
+      status: "proved"

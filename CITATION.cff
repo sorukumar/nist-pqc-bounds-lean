@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use this formalization or paper, please cite it using the metadata below."
+title: "Exact Lazy-Reduction Envelopes and Machine-Checked Decryption-Failure Bounds for ML-DSA (FIPS 204) and ML-KEM (FIPS 203) (Lean 4 Formalization)"
+type: software
+version: "v1.0.0"
+date-released: 2026-12-16
+authors:
+  - family-names: Kumar
+    given-names: Saurabh
+    orcid: "https://orcid.org/0009-0004-7944-3492"
+repository-code: "https://github.com/sorukumar/nist-pqc-bounds-lean"
+url: "https://sorukumar.com/"
+license: Apache-2.0
+abstract: >-
+  Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving ten machine-checked
+  theorems for the NIST post-quantum cryptographic standards ML-DSA (FIPS 204) and ML-KEM
+  (FIPS 203) using only exact integer and rational arithmetic (no Real.exp, no floating-point
+  arithmetic, no Gaussian approximation): (1) exact bounds for signed pq-crystals vs. FIPS 204
+  Algorithm 49 unsigned Montgomery reduction (q = 8380417, R = 2^32); (2) standard parametric
+  Montgomery envelope and original sharp < 3/4 q twiddle-product bound (<= 6,285,312) across
+  all signed int32 inputs and all 256 ML-DSA twiddles; (3) 44%-tightened 8-layer unreduced
+  ML-DSA Forward NTT envelope (<= 42,082,245 < 5.022 q) and signing-mask bounds (< 4.077 q for
+  2^19, < 4.030 q for 2^17); (4) exact ML-DSA InvNTT critical threshold B_crit = 8,388,607 for
+  arbitrary inputs, concrete int32 wrap witness [8388608]*256 after 8 layers, and constant-input
+  overflow witnesses after 6 and 7 layers modeling the worst-case overflow pattern consistent
+  with the WOLFSSL-DILITHIUM-SMALL defect reported in ePrint 2026/1032; (5) sharp
+  sparse-challenge exact-integer recovery and final-scaling (41,978) recovery across
+  ML-DSA-44/65/87 for every signed int32 input whose final-scaled value is congruent mod q to
+  the negacyclic product (explicit hypothesis); (6) FIPS 203 ML-KEM int16 InvNTT safety after
+  3 layers (<= 8q) for inputs with ||f||_inf <= q and overflow witness after 4 layers
+  (16q = 53,264); (7) FIPS 204 Decompose/MakeHint/UseHint lossless recovery for all valid
+  (q, gamma_2, m) and sharp |z| = gamma_2 + 1 boundary counterexamples; (8) exact
+  sign-asymmetric failure characterization for FIPS 203 Compress_1 certifying worst-case
+  threshold T = 832; (9) pure-rational (no Real.exp) Lean formalization of the standard
+  finite-distribution Chernoff-Markov MGF inequality for independent integer sums; and
+  (10) exact pure-Q (no floating-point, no Gaussian approximation) decryption failure bounds
+  under the standard FIPS 203 / Kyber independent-summand noise model (compression errors
+  modeled as rounding errors of independent uniform elements of Z_q) with a 256-coefficient
+  union bound for ML-KEM-512 (< 2^-133), ML-KEM-768 (< 2^-159), and ML-KEM-1024 (< 2^-169).
+keywords:
+  - Post-Quantum Cryptography
+  - NIST FIPS 203
+  - NIST FIPS 204
+  - ML-KEM
+  - ML-DSA
+  - Number Theoretic Transform
+  - Montgomery Reduction
+  - Decryption Failure Probability
+  - Chernoff Bound
+  - Lean 4
+  - Formal Verification
+  - Mathlib
