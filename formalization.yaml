@@ -7,19 +7,18 @@ project:
     Establishes machine-checked arithmetic safety envelopes, overflow witnesses,
     exact hint-recovery theorems, and exact pure-rational decryption failure
     bounds for the NIST post-quantum cryptographic standards ML-DSA (FIPS 204)
-    and ML-KEM (FIPS 203). Complete, sorry-free Lean 4 (v4.35.0 + Mathlib)
-    formalization proving ten theorems using only exact integer and rational
-    arithmetic (no Real.exp, no floating-point arithmetic, no Gaussian
-    approximation). Of the ten compared theorems in Challenge.lean, two
-    formalize reference or standard results (Theorem 1: signed vs. unsigned
-    FIPS 204 / pq-crystals Montgomery reduction bounds; Theorem 9: standard
-    finite-distribution Chernoff-Markov MGF inequality formalized purely in Q
-    without Real.exp), two are mixed theorems combining formalizations of
-    ePrint 2026/1032 and FIPS 204 with original sharpness and boundary
-    counterexamples (Theorems 5 and 7), and six are original theorems
-    (Theorems 2, 3, 4, 6, 8, and 10; noting that conjunct 1 of Theorem 2 is the
-    standard parametric Montgomery envelope while the sharp < (3/4) q constant
-    and witness are original).
+    and ML-KEM (FIPS 203). Complete,
+    sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving ten theorems
+    using only exact integer and rational arithmetic (no Real.exp, no
+    floating-point arithmetic, no Gaussian approximation) on pure-Lean
+    reference models of FIPS 204, FIPS 203, and Lee-Lim-Yoon (ePrint
+    2026/1032). Because this mixed submission adapts and extends published
+    standards and results, the registry origin is source-based (priority
+    relative to prior literature is unknown where literature comparison
+    does not establish it). C/assembly binary correspondence, full
+    ring-isomorphism InvNTT(NTT(f)) = f mod q, and inter-coefficient /
+    negacyclic correlation in ML-KEM DFP (Theorem 10 uses the independent-
+    summand noise model plus 256-coefficient union bound) are outside scope.
     Formalizations of reference/standard results (2 theorems):
     (1) `montgomery_reduce_dsa_exact_bounds`: formalizes signed pq-crystals
     Montgomery reduction for q = 8380417, R = 2^32, qInv = 58728449, proving
@@ -108,44 +107,13 @@ project:
   license: "Apache-2.0"
 
 sources:
-  - title: "Exact Lazy-Reduction Envelopes and Machine-Checked Decryption-Failure Bounds for ML-DSA (FIPS 204) and ML-KEM (FIPS 203) (original proofs and Lean 4 formalization)"
-    authors:
-      - "Saurabh Kumar"
-    type: "original-proof"
-    relationship: "other"
-    note: >-
-      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). First presentation
-      and machine-checked proof of the original results in this submission:
-      (i) the sharp < (3/4) q Montgomery twiddle-product bound (<= 6285312) and
-      exact attainment in Theorem 2 (paired with the standard parametric
-      Montgomery envelope); (ii) the 44%-tightened 8-layer ML-DSA Forward NTT
-      envelope (<= 42082245 < 5.022 q) and signing-mask bounds in Theorem 3;
-      (iii) the arbitrary-input ML-DSA InvNTT critical threshold B_crit =
-      8388607, per-index asymmetry (|out[j]| <= 804519936 for j != 0), exact
-      wrap witness [8388608]*256, and constant-input overflow witnesses after 6
-      and 7 layers consistent with the overflow pattern in ePrint 2026/1032 in
-      Theorem 4; (iv) the sharp boundary witness at |z| = q - beta and signed
-      int32 final-scaling exact recovery margin (given the modular congruence
-      hypothesis) in Theorem 5; (v) the ML-KEM int16 InvNTT safety after 3
-      layers and overflow witness after 4 layers for inputs with ||f||_inf <= q
-      in Theorem 6; (vi) the general m >= 3 boundary counterexamples at r = 0,
-      z = gamma_2 + 1 for FIPS 204 UseHint/MakeHint in Theorem 7; (vii) the
-      exact sign-asymmetric FIPS 203 Compress_1 failure characterization
-      (m = 0: |e| >= 833 vs. m = 1: e >= 832 or e <= -833) in Theorem 8; and
-      (viii) the exact pure-Q (no floating-point, no Gaussian approximation) DFP
-      bounds (< 2^-133, < 2^-159, < 2^-169) for ML-KEM-512/768/1024 under the
-      standard FIPS 203 / Kyber independent-summand noise model (uniform
-      compression errors) with a 256-coefficient union bound in Theorem 10.
-      (Theorem 9 is a pure-Q, Real.exp-free Lean formalization of the standard
-      finite-distribution Chernoff-Markov bound.)
-    author_endorsement: "participated"
   - title: "Module-Lattice-Based Digital Signature Standard (ML-DSA)"
     authors:
       - "National Institute of Standards and Technology"
     id: "doi:10.6028/NIST.FIPS.204"
     type: "other"
     location: "FIPS PUB 204 (August 13, 2024); Sections 2.5, 4, 7.4-7.5; Algorithms 36-43, 49; Table 1; Appendices A-B"
-    relationship: "other"
+    relationship: "adapts"
     note: >-
       Primary specification for ML-DSA parameters (q = 8380417, zeta = 1753,
       ML-DSA-44/65/87), Algorithms 36-40 (Decompose, HighBits, LowBits,
@@ -160,7 +128,7 @@ sources:
     id: "doi:10.6028/NIST.FIPS.203"
     type: "other"
     location: "FIPS PUB 203 (August 13, 2024); Sections 2.4.1, 3.3, 4.2.1, 4.3, 8; Algorithms 8-10, 15; Tables 1-2"
-    relationship: "other"
+    relationship: "adapts"
     note: >-
       Primary specification for ML-KEM parameters (q = 3329, zeta = 17,
       ML-KEM-512/768/1024), Algorithm 10 (InvNTT analyzed for int16 overflow in
@@ -175,10 +143,10 @@ sources:
       - "Sunwoo Lee"
       - "Hyuk Lim"
       - "Seunghyun Yoon"
-    id: "ePrint:2026/1032"
+    id: "https://eprint.iacr.org/2026/1032"
     type: "paper"
     location: "IACR Cryptology ePrint Archive 2026/1032 (2026)"
-    relationship: "other"
+    relationship: "adapts"
     note: >-
       Introduced the sparse-challenge exact-integer recovery theorem for
       post-InvNTT ML-DSA products (formalized and sharpened with an explicit
@@ -192,7 +160,7 @@ sources:
   - title: "An efficient Failure Probability Estimator for LWE-based encryption, and application to IBE"
     authors:
       - "Julien Cam"
-    id: "ePrint:2026/2751"
+    id: "https://eprint.iacr.org/2026/2751"
     type: "paper"
     location: "IACR Cryptology ePrint Archive 2026/2751 (2026)"
     relationship: "background"
@@ -204,7 +172,7 @@ sources:
   - title: "Archive Certificates for ML-DSA-87 Authorizations from an Exact Bounded Relation"
     authors:
       - "Yacine Alloul"
-    id: "ePrint:2026/2739"
+    id: "https://eprint.iacr.org/2026/2739"
     type: "paper"
     location: "IACR Cryptology ePrint Archive 2026/2739 (2026)"
     relationship: "background"
@@ -231,7 +199,10 @@ classification:
 status:
   scope: >-
     Complete, sorry-free formalization of all ten compared theorems in Lean
-    4.35.0 + Mathlib: two formalizations of reference or standard results
+    4.35.0 + Mathlib (source-based provenance; priority unknown where
+    literature comparison does not establish it): adapts FIPS 203, FIPS 204,
+    and ePrint 2026/1032 across reference bounds, overflow witnesses, and
+    pure-Q independent-summand DFP bounds; two formalizations of reference or standard results
     (Theorem 1: signed vs. unsigned ML-DSA Montgomery reduction; Theorem 9:
     standard finite-distribution Chernoff-Markov MGF inequality formalized
     purely in Q without Real.exp), two mixed theorems combining ePrint

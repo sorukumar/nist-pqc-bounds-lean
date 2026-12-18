@@ -30,7 +30,7 @@ Since $t \equiv a \cdot q_{\text{inv}} \pmod{2^{32}}$ and $q_{\text{inv}} q \equ
 $$-2^{32} q < (-2^{31} q + 1) - (2^{31} - 1) q \le a - t q \le (2^{31} q - 1) + 2^{31} q < 2^{32} q,$$
 forcing $|r| \le q - 1$. Sharpness is witnessed explicitly by $a = 2^{31} q - 2^{32}$ ($t = -2^{31}$, $r = q - 1$), while at the boundary $a = 2^{31} q$ ($t = -2^{31}$) we obtain $r = q$ exactly. By contrast, FIPS 204 Algorithm 49's unsigned $t_u \in [0, 2^{32}-1]$ maps $|a| \le 2^{31} q$ into $[-12{,}570{,}625,\ 4{,}190{,}208] \subset (-1.5q, 0.5q)$, with concrete attainment at $a = -17{,}996{,}806{,}331{,}817{,}985$ ($r_u = -12{,}570{,}625$) and $a = 17{,}996{,}806{,}323{,}437{,}568$ ($r_u = 4{,}190{,}208$). $\square$
 
-### 1.2 Theorem 2 (`NistPQCBounds.montmul_twiddle_three_quarter_bound` — Original, with standard parametric first conjunct)
+### 1.2 Theorem 2 (`NistPQCBounds.montmul_twiddle_three_quarter_bound` — Parametric Envelope & `< 3/4 q` Bound)
 **Proof structure (`NistPQCBounds/Thm2.lean`).**
 From $r \cdot 2^{32} = \zeta x - t q$ and $|t| \le 2^{31}$, we obtain the standard parametric Montgomery envelope: for every $\zeta, x, B \in \mathbb{Z}$ with $B \ge 0$ and $|x| \le B$,
 $$|\mathrm{montMulDSA}(\zeta, x)| \le \left\lfloor \frac{|\zeta| B + 2^{31} q}{2^{32}} \right\rfloor.$$
